@@ -12,7 +12,9 @@ import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
 import { apiService } from '../services/api';
 import { socketService } from '../services/socket';
+import { useTheme } from '../context/ThemeContext';
 import { formatCurrency, formatDate, getChangeColor } from '../utils/helpers';
+import { spacing, borderRadius, shadows } from '../theme/styles';
 
 export default function HistoryScreen({ navigation }) {
   const [transactions, setTransactions] = useState([]);
@@ -20,6 +22,9 @@ export default function HistoryScreen({ navigation }) {
   const [refreshing, setRefreshing] = useState(false);
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
+  const { theme } = useTheme();
+
+  const styles = createStyles(theme);
 
   useEffect(() => {
     fetchTransactions();
@@ -179,14 +184,14 @@ export default function HistoryScreen({ navigation }) {
     
     return (
       <View style={styles.loadingFooter}>
-        <ActivityIndicator size="small" color="#667eea" />
+        <ActivityIndicator size="small" color={theme.primary} />
       </View>
     );
   };
 
   const renderEmptyComponent = () => (
     <View style={styles.emptyContainer}>
-      <Ionicons name="receipt-outline" size={80} color="#ccc" />
+      <Ionicons name="receipt-outline" size={80} color={theme.onSurface} />
       <Text style={styles.emptyTitle}>No Transactions</Text>
       <Text style={styles.emptyText}>
         Your trading history will appear here once you start buying and selling stocks
@@ -203,7 +208,7 @@ export default function HistoryScreen({ navigation }) {
   if (loading && transactions.length === 0) {
     return (
       <View style={[styles.container, styles.centered]}>
-        <ActivityIndicator size="large" color="#667eea" />
+        <ActivityIndicator size="large" color={theme.primary} />
         <Text style={styles.loadingText}>Loading transaction history...</Text>
       </View>
     );
@@ -225,7 +230,12 @@ export default function HistoryScreen({ navigation }) {
         ListEmptyComponent={renderEmptyComponent}
         ListFooterComponent={renderFooter}
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+          <RefreshControl 
+            refreshing={refreshing} 
+            onRefresh={onRefresh}
+            tintColor={theme.primary}
+            colors={[theme.primary]}
+          />
         }
         onEndReached={loadMore}
         onEndReachedThreshold={0.1}
@@ -236,54 +246,52 @@ export default function HistoryScreen({ navigation }) {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (theme) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f5f7fa',
+    backgroundColor: theme.background,
   },
   centered: {
     justifyContent: 'center',
     alignItems: 'center',
   },
   loadingText: {
-    marginTop: 16,
+    marginTop: spacing.lg,
     fontSize: 16,
-    color: '#666',
+    color: theme.onSurface,
   },
   header: {
-    backgroundColor: '#fff',
-    padding: 20,
-    paddingTop: 60, 
+    backgroundColor: theme.surface,
+    padding: spacing.xl,
+    paddingTop: 60,
     borderBottomWidth: 1,
-    borderBottomColor: '#e0e0e0',
+    borderBottomColor: theme.onSurface + '20',
+    ...shadows.small,
   },
   headerTitle: {
     fontSize: 24,
     fontWeight: 'bold',
-    color: '#333',
+    color: theme.onSurface,
   },
   headerSubtitle: {
     fontSize: 14,
-    color: '#666',
+    color: theme.onSurface,
+    opacity: 0.7,
     marginTop: 2,
   },
   transactionCard: {
-    backgroundColor: '#fff',
-    marginHorizontal: 20,
-    marginVertical: 6,
-    borderRadius: 12,
-    padding: 16,
-    elevation: 2,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.1,
-    shadowRadius: 2,
+    backgroundColor: theme.surface,
+    marginHorizontal: spacing.xl,
+    marginVertical: spacing.sm,
+    borderRadius: borderRadius.lg,
+    padding: spacing.lg,
+    ...shadows.medium,
   },
   transactionHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 12,
+    marginBottom: spacing.lg,
   },
   transactionLeft: {
     flexDirection: 'row',
@@ -296,7 +304,7 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     justifyContent: 'center',
     alignItems: 'center',
-    marginRight: 12,
+    marginRight: spacing.lg,
   },
   transactionInfo: {
     flex: 1,
@@ -304,11 +312,12 @@ const styles = StyleSheet.create({
   stockSymbol: {
     fontSize: 16,
     fontWeight: 'bold',
-    color: '#333',
+    color: theme.onSurface,
   },
   companyName: {
     fontSize: 14,
-    color: '#666',
+    color: theme.onSurface,
+    opacity: 0.7,
     marginTop: 2,
   },
   transactionRight: {
@@ -321,63 +330,67 @@ const styles = StyleSheet.create({
   },
   timestamp: {
     fontSize: 12,
-    color: '#999',
+    color: theme.onSurface,
+    opacity: 0.6,
   },
   transactionDetails: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    paddingTop: 12,
+    paddingTop: spacing.lg,
     borderTopWidth: 1,
-    borderTopColor: '#f0f0f0',
+    borderTopColor: theme.onSurface + '20',
   },
   detailItem: {
     alignItems: 'center',
   },
   detailLabel: {
     fontSize: 12,
-    color: '#999',
-    marginBottom: 4,
+    color: theme.onSurface,
+    opacity: 0.6,
+    marginBottom: spacing.xs,
   },
   detailValue: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#333',
+    color: theme.onSurface,
   },
   totalAmount: {
     fontWeight: 'bold',
   },
   loadingFooter: {
-    paddingVertical: 20,
+    paddingVertical: spacing.xl,
     alignItems: 'center',
   },
   emptyContainer: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 40,
+    paddingHorizontal: spacing.xxl,
   },
   emptyTitle: {
     fontSize: 24,
     fontWeight: 'bold',
-    color: '#333',
-    marginTop: 20,
-    marginBottom: 10,
+    color: theme.onSurface,
+    marginTop: spacing.xl,
+    marginBottom: spacing.md,
   },
   emptyText: {
     fontSize: 16,
-    color: '#666',
+    color: theme.onSurface,
+    opacity: 0.7,
     textAlign: 'center',
     lineHeight: 24,
-    marginBottom: 30,
+    marginBottom: spacing.xxl,
   },
   exploreButton: {
-    backgroundColor: '#667eea',
-    paddingHorizontal: 30,
-    paddingVertical: 12,
+    backgroundColor: theme.primary,
+    paddingHorizontal: spacing.xxl,
+    paddingVertical: spacing.lg,
     borderRadius: 25,
+    ...shadows.medium,
   },
   exploreButtonText: {
-    color: '#fff',
+    color: theme.onPrimary,
     fontSize: 16,
     fontWeight: 'bold',
   },
@@ -385,6 +398,6 @@ const styles = StyleSheet.create({
     flexGrow: 1,
   },
   listContent: {
-    paddingBottom: 20,
+    paddingBottom: spacing.xl,
   },
 });

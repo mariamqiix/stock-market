@@ -5,12 +5,14 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Ionicons } from '@expo/vector-icons';
 
 import { useAuth } from '../context/AuthContext';
+import { useTheme } from '../context/ThemeContext';
 import LoginScreen from '../screens/LoginScreen';
 import SignupScreen from '../screens/SignupScreen';
 import DashboardScreen from '../screens/DashboardScreen';
 import StockDetailScreen from '../screens/StockDetailScreen';
 import WalletScreen from '../screens/WalletScreen';
 import HistoryScreen from '../screens/HistoryScreen';
+import SettingsScreen from '../screens/SettingsScreen';
 
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
@@ -47,7 +49,7 @@ function WalletStack() {
       <Stack.Screen 
         name="WalletMain" 
         component={WalletScreen} 
-        options={{ title: 'Portfolio' }} 
+        options={{ headerShown: false  }} 
       />
       <Stack.Screen 
         name="StockDetail" 
@@ -58,7 +60,20 @@ function WalletStack() {
   );
 }
 
+function SettingsStack() {
+  return (
+    <Stack.Navigator>
+      <Stack.Screen 
+        name="SettingsMain" 
+        component={SettingsScreen} 
+        options={{ headerShown: false }} 
+      />
+    </Stack.Navigator>
+  );
+}
+
 function MainTabs() {
+  const { theme } = useTheme();
   return (
     <Tab.Navigator
       screenOptions={({ route }) => ({
@@ -71,12 +86,18 @@ function MainTabs() {
             iconName = focused ? 'wallet' : 'wallet-outline';
           } else if (route.name === 'History') {
             iconName = focused ? 'time' : 'time-outline';
+          } else if (route.name === 'Settings') {
+            iconName = focused ? 'settings' : 'settings-outline';
           }
 
           return <Ionicons name={iconName} size={size} color={color} />;
         },
-        tabBarActiveTintColor: '#667eea',
-        tabBarInactiveTintColor: 'gray',
+        tabBarActiveTintColor: theme.primary,
+        tabBarInactiveTintColor: theme.onSurface,
+        tabBarStyle: {
+          backgroundColor: theme.surface,
+          borderTopColor: theme.border,
+        },
         headerShown: false,
       })}
     >
@@ -94,6 +115,11 @@ function MainTabs() {
         name="History" 
         component={HistoryScreen} 
         options={{ title: 'History' }}
+      />
+      <Tab.Screen 
+        name="Settings" 
+        component={SettingsStack} 
+        options={{ title: 'Settings' }}
       />
     </Tab.Navigator>
   );

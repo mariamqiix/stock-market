@@ -14,13 +14,18 @@ import { useFocusEffect } from '@react-navigation/native';
 import { apiService } from '../services/api';
 import { socketService } from '../services/socket';
 import { useStock } from '../context/StockContext';
+import { useTheme } from '../context/ThemeContext';
 import { formatCurrency, getChangeColor, calculateProfitLoss } from '../utils/helpers';
+import { spacing, borderRadius, shadows } from '../theme/styles';
 
 export default function WalletScreen({ navigation }) {
   const [portfolioData, setPortfolioData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const { stocks } = useStock();
+  const { theme } = useTheme();
+
+  const styles = createStyles(theme);
 
   useEffect(() => {
     fetchPortfolio();
@@ -217,7 +222,7 @@ export default function WalletScreen({ navigation }) {
       <View>
         {/* Portfolio Summary */}
         <LinearGradient
-          colors={['#667eea', '#764ba2']}
+          colors={[theme.primary, theme.primaryVariant]}
           style={styles.summaryCard}
         >
           <Text style={styles.summaryTitle}>Portfolio Value</Text>
@@ -246,7 +251,7 @@ export default function WalletScreen({ navigation }) {
                 <Ionicons
                   name={isPositivePL ? 'trending-up' : 'trending-down'}
                   size={20}
-                  color="#fff"
+                  color={theme.onPrimary}
                 />
                 <Text style={styles.totalProfitLoss}>
                   {formatCurrency(Math.abs(portfolioData.total_profit_loss || 0))}
@@ -272,7 +277,7 @@ export default function WalletScreen({ navigation }) {
 
   const renderEmptyComponent = () => (
     <View style={styles.emptyContainer}>
-      <Ionicons name="briefcase-outline" size={80} color="#ccc" />
+      <Ionicons name="briefcase-outline" size={80} color={theme.onSurface} />
       <Text style={styles.emptyTitle}>No Holdings</Text>
       <Text style={styles.emptyText}>
         Start investing by buying your first stock from the dashboard
@@ -289,7 +294,7 @@ export default function WalletScreen({ navigation }) {
   if (loading) {
     return (
       <View style={[styles.container, styles.centered]}>
-        <ActivityIndicator size="large" color="#667eea" />
+        <ActivityIndicator size="large" color={theme.primary} />
         <Text style={styles.loadingText}>Loading portfolio...</Text>
       </View>
     );
@@ -304,7 +309,12 @@ export default function WalletScreen({ navigation }) {
         ListHeaderComponent={renderHeader}
         ListEmptyComponent={renderEmptyComponent}
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+          <RefreshControl 
+            refreshing={refreshing} 
+            onRefresh={onRefresh}
+            tintColor={theme.primary}
+            colors={[theme.primary]}
+          />
         }
         showsVerticalScrollIndicator={false}
         contentContainerStyle={portfolioData?.holdings?.length === 0 ? styles.emptyList : styles.listContent}
@@ -313,55 +323,56 @@ export default function WalletScreen({ navigation }) {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (theme) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f5f7fa',
+    backgroundColor: theme.background,
   },
   centered: {
     justifyContent: 'center',
     alignItems: 'center',
   },
   loadingText: {
-    marginTop: 16,
+    marginTop: spacing.lg,
     fontSize: 16,
-    color: '#666',
+    color: theme.onSurface,
   },
   summaryCard: {
-    margin: 20,
-    padding: 25,
-    borderRadius: 16,
+    margin: spacing.xl,
+    padding: spacing.xxl + spacing.xs,
+    borderRadius: borderRadius.lg,
+    ...shadows.medium,
   },
   summaryTitle: {
     fontSize: 16,
-    color: '#fff',
+    color: theme.onPrimary,
     opacity: 0.9,
-    marginBottom: 10,
+    marginBottom: spacing.md,
   },
   totalValue: {
     fontSize: 36,
     fontWeight: 'bold',
-    color: '#fff',
-    marginBottom: 20,
+    color: theme.onPrimary,
+    marginBottom: spacing.xl,
   },
   summaryStats: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    marginBottom: 20,
+    marginBottom: spacing.xl,
   },
   statItem: {
     flex: 1,
   },
   statLabel: {
     fontSize: 14,
-    color: '#fff',
+    color: theme.onPrimary,
     opacity: 0.8,
-    marginBottom: 5,
+    marginBottom: spacing.xs,
   },
   statValue: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#fff',
+    color: theme.onPrimary,
   },
   profitLossSection: {
     alignItems: 'center',
@@ -377,56 +388,52 @@ const styles = StyleSheet.create({
   totalProfitLoss: {
     fontSize: 20,
     fontWeight: 'bold',
-    color: '#fff',
-    marginLeft: 8,
+    color: theme.onPrimary,
+    marginLeft: spacing.sm,
   },
   profitLossPercent: {
     fontSize: 14,
-    color: '#fff',
+    color: theme.onPrimary,
     opacity: 0.9,
   },
   holdingsHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingHorizontal: 20,
-    marginBottom: 10,
+    paddingHorizontal: spacing.xl,
+    marginBottom: spacing.md,
   },
   holdingsTitle: {
     fontSize: 20,
     fontWeight: 'bold',
-    color: '#333',
+    color: theme.onBackground,
   },
   holdingsCount: {
     fontSize: 14,
-    color: '#666',
+    color: theme.onSurface,
   },
   holdingCard: {
-    backgroundColor: '#fff',
-    marginHorizontal: 20,
-    marginVertical: 6,
-    borderRadius: 12,
-    padding: 16,
-    elevation: 2,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.1,
-    shadowRadius: 2,
+    backgroundColor: theme.elevation,
+    marginHorizontal: spacing.xl,
+    marginVertical: spacing.xs,
+    borderRadius: borderRadius.md,
+    padding: spacing.lg,
+    ...shadows.medium,
   },
   holdingHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 12,
+    marginBottom: spacing.md,
   },
   holdingSymbol: {
     fontSize: 18,
     fontWeight: 'bold',
-    color: '#333',
+    color: theme.onBackground,
   },
   holdingCompany: {
     fontSize: 14,
-    color: '#666',
+    color: theme.onSurface,
     marginTop: 2,
   },
   holdingRight: {
@@ -435,15 +442,15 @@ const styles = StyleSheet.create({
   holdingValue: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#333',
-    marginBottom: 4,
+    color: theme.onBackground,
+    marginBottom: spacing.xs,
   },
   profitLossContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 6,
+    paddingHorizontal: spacing.xs,
     paddingVertical: 2,
-    borderRadius: 6,
+    borderRadius: spacing.xs,
   },
   profitLoss: {
     fontSize: 12,
@@ -459,42 +466,44 @@ const styles = StyleSheet.create({
   },
   detailLabel: {
     fontSize: 12,
-    color: '#999',
+    color: theme.onSurface,
     marginBottom: 2,
+    opacity: 0.8,
   },
   detailValue: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#333',
+    color: theme.onBackground,
   },
   emptyContainer: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 40,
+    paddingHorizontal: spacing.huge,
   },
   emptyTitle: {
     fontSize: 24,
     fontWeight: 'bold',
-    color: '#333',
-    marginTop: 20,
-    marginBottom: 10,
+    color: theme.onBackground,
+    marginTop: spacing.xl,
+    marginBottom: spacing.md,
   },
   emptyText: {
     fontSize: 16,
-    color: '#666',
+    color: theme.onSurface,
     textAlign: 'center',
     lineHeight: 24,
-    marginBottom: 30,
+    marginBottom: spacing.xxxl,
   },
   exploreButton: {
-    backgroundColor: '#667eea',
-    paddingHorizontal: 30,
-    paddingVertical: 12,
-    borderRadius: 25,
+    backgroundColor: theme.primary,
+    paddingHorizontal: spacing.xxxl,
+    paddingVertical: spacing.md,
+    borderRadius: borderRadius.round,
+    ...shadows.medium,
   },
   exploreButtonText: {
-    color: '#fff',
+    color: theme.onPrimary,
     fontSize: 16,
     fontWeight: 'bold',
   },
@@ -502,6 +511,6 @@ const styles = StyleSheet.create({
     flexGrow: 1,
   },
   listContent: {
-    paddingBottom: 20,
+    paddingBottom: spacing.xl,
   },
 });

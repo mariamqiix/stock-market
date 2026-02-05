@@ -12,15 +12,20 @@ import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
 import { useStock } from '../context/StockContext';
 import { useAuth } from '../context/AuthContext';
+import { useTheme } from '../context/ThemeContext';
 import { formatCurrency, formatPriceChange, getChangeColor } from '../utils/helpers';
+import { spacing, borderRadius, shadows } from '../theme/styles';
 import StockCard from '../components/StockCard';
 import PortfolioSummary from '../components/PortfolioSummary';
 
 export default function DashboardScreen({ navigation }) {
   const { stocks, loading: stocksLoading, connected } = useStock();
   const { user, logout } = useAuth();
+  const { theme } = useTheme();
   const [refreshing, setRefreshing] = useState(false);
   const [portfolioRefreshKey, setPortfolioRefreshKey] = useState(0);
+
+  const styles = createStyles(theme);
 
   
   useFocusEffect(
@@ -73,8 +78,14 @@ export default function DashboardScreen({ navigation }) {
               {connected ? 'LIVE' : 'OFFLINE'}
             </Text>
           </View>
+          <TouchableOpacity 
+            onPress={() => navigation.navigate('Settings')} 
+            style={styles.settingsButton}
+          >
+            <Ionicons name="settings-outline" size={24} color={theme.onSurface} />
+          </TouchableOpacity>
           <TouchableOpacity onPress={handleLogout} style={styles.logoutButton}>
-            <Ionicons name="log-out-outline" size={24} color="#666" />
+            <Ionicons name="log-out-outline" size={24} color={theme.onSurface} />
           </TouchableOpacity>
         </View>
       </View>
@@ -82,22 +93,32 @@ export default function DashboardScreen({ navigation }) {
       <PortfolioSummary key={portfolioRefreshKey} refreshKey={portfolioRefreshKey} />
       
       <View style={styles.sectionHeader}>
-        <Text style={styles.sectionTitle}>Market Overview</Text>
-        <Text style={styles.sectionSubtitle}>
-          {stocks.length} stocks • Updates every 200ms
-        </Text>
+        <View style={styles.marketOverviewContainer}>
+          <View style={styles.marketOverviewHeader}>
+            <Text style={styles.sectionTitle}>Market Overview</Text>
+            <View style={styles.marketStats}>
+              <View style={[styles.marketStatBadge, { backgroundColor: theme.primary + '20' }]}>
+                <Ionicons name="trending-up" size={14} color={theme.primary} />
+                <Text style={[styles.marketStatText, { color: theme.primary }]}>
+                  {stocks.length} Stocks
+                </Text>
+              </View>
+              <View style={[styles.marketStatBadge, { backgroundColor: connected ? '#4CAF5020' : '#F4433620' }]}>
+                <View style={[styles.liveIndicator, { backgroundColor: connected ? '#4CAF50' : '#F44336' }]} />
+                <Text style={[styles.marketStatText, { color: connected ? '#4CAF50' : '#F44336' }]}>
+                  {connected ? 'Live Data' : 'Offline'}
+                </Text>
+              </View>
+            </View>
+          </View>
+          <Text style={styles.sectionSubtitle}>
+            Real-time updates • Refreshes every 200ms
+          </Text>
+        </View>
       </View>
     </View>
   );
 
-  if (stocksLoading && stocks.length === 0) {
-    return (
-      <View style={[styles.container, styles.centered]}>
-        <ActivityIndicator size="large" color="#667eea" />
-        <Text style={styles.loadingText}>Loading market data...</Text>
-      </View>
-    );
-  }
 
   return (
     <View style={styles.container}>
@@ -107,7 +128,12 @@ export default function DashboardScreen({ navigation }) {
         keyExtractor={(item) => item.symbol}
         ListHeaderComponent={renderHeader}
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+          <RefreshControl 
+            refreshing={refreshing} 
+            onRefresh={onRefresh}
+            tintColor={theme.primary}
+            colors={[theme.primary]}
+          />
         }
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.listContent}
@@ -116,32 +142,33 @@ export default function DashboardScreen({ navigation }) {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (theme) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f5f7fa',
+    backgroundColor: theme.background,
   },
   centered: {
     justifyContent: 'center',
     alignItems: 'center',
   },
   loadingText: {
-    marginTop: 16,
+    marginTop: spacing.lg,
     fontSize: 16,
-    color: '#666',
+    color: theme.onSurface,
   },
   header: {
-    backgroundColor: '#fff',
-    paddingTop: 20,
-    paddingHorizontal: 20,
-    paddingBottom: 10,
-    marginBottom: 10,
+    backgroundColor: theme.surface,
+    paddingTop: spacing.xl,
+    paddingHorizontal: spacing.xl,
+    paddingBottom: spacing.md,
+    marginBottom: spacing.md,
+    ...shadows.small,
   },
   headerTop: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 20,
+    marginBottom: spacing.xl,
   },
   headerRight: {
     flexDirection: 'row',
@@ -149,42 +176,81 @@ const styles = StyleSheet.create({
   },
   welcomeText: {
     fontSize: 16,
-    color: '#666',
+    color: theme.onSurface,
   },
   usernameText: {
     fontSize: 24,
     fontWeight: 'bold',
-    color: '#333',
+    color: theme.onBackground,
     marginTop: 2,
   },
   connectionStatus: {
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 8,
-    marginRight: 10,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xs,
+    borderRadius: borderRadius.sm,
+    marginRight: spacing.md,
   },
   connectionText: {
-    color: '#fff',
+    color: theme.onPrimary,
     fontSize: 12,
     fontWeight: 'bold',
   },
+  settingsButton: {
+    padding: spacing.sm,
+    marginRight: spacing.xs,
+  },
   logoutButton: {
-    padding: 8,
+    padding: spacing.sm,
   },
   sectionHeader: {
-    marginTop: 10,
+    marginTop: spacing.md,
+  },
+  marketOverviewContainer: {
+    backgroundColor: theme.surface,
+    borderRadius: borderRadius.lg,
+    padding: spacing.lg,
+    marginHorizontal: spacing.md,
+    ...shadows.medium,
+  },
+  marketOverviewHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: spacing.sm,
+  },
+  marketStats: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+  },
+  marketStatBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    borderRadius: borderRadius.md,
+    gap: spacing.xs,
+  },
+  marketStatText: {
+    fontSize: 12,
+    fontWeight: '600',
+  },
+  liveIndicator: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
   },
   sectionTitle: {
     fontSize: 20,
     fontWeight: 'bold',
-    color: '#333',
+    color: theme.onBackground,
   },
   sectionSubtitle: {
     fontSize: 14,
-    color: '#666',
+    color: theme.onSurface,
+    opacity: 0.7,
     marginTop: 2,
   },
   listContent: {
-    paddingBottom: 20,
+    paddingBottom: spacing.xl,
   },
 });

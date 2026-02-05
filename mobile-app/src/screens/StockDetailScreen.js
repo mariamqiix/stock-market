@@ -11,12 +11,15 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { LineChart } from 'react-native-chart-kit';
+import { LinearGradient } from 'expo-linear-gradient';
 import { Dimensions } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { useStock } from '../context/StockContext';
+import { useTheme } from '../context/ThemeContext';
 import { apiService } from '../services/api';
 import { socketService } from '../services/socket';
 import { formatCurrency, formatPriceChange, getChangeColor } from '../utils/helpers';
+import { spacing, borderRadius, shadows } from '../theme/styles';
 import TradeModal from '../components/TradeModal';
 
 const screenWidth = Dimensions.get('window').width;
@@ -24,6 +27,7 @@ const screenWidth = Dimensions.get('window').width;
 export default function StockDetailScreen({ route, navigation }) {
   const { symbol } = route.params;
   const { getStockBySymbol } = useStock();
+  const { theme } = useTheme();
   const [stock, setStock] = useState(null);
   const [stockInfo, setStockInfo] = useState(null);
   const [historicalData, setHistoricalData] = useState([]);
@@ -32,6 +36,8 @@ export default function StockDetailScreen({ route, navigation }) {
   const [showTradeModal, setShowTradeModal] = useState(false);
   const [tradeType, setTradeType] = useState('buy');
   const [chartPeriod, setChartPeriod] = useState(7);
+
+  const styles = createStyles(theme);
 
   useEffect(() => {
 
@@ -169,7 +175,7 @@ export default function StockDetailScreen({ route, navigation }) {
   if (!stock) {
     return (
       <View style={[styles.container, styles.centered]}>
-        <ActivityIndicator size="large" color="#667eea" />
+        <ActivityIndicator size="large" color={theme.primary} />
         <Text style={styles.loadingText}>Loading stock data...</Text>
       </View>
     );
@@ -187,8 +193,8 @@ export default function StockDetailScreen({ route, navigation }) {
     datasets: [
       {
         data: historicalData.slice(-6).map(item => item.price),
-        color: (opacity = 1) => `rgba(102, 126, 234, ${opacity})`,
-        strokeWidth: 2,
+        color: (opacity = 1) => theme.primary + Math.floor(opacity * 255).toString(16).padStart(2, '0'),
+        strokeWidth: 3,
       },
     ],
   };
@@ -197,30 +203,36 @@ export default function StockDetailScreen({ route, navigation }) {
     <View style={styles.container}>
       <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false}>
         {/* Header */}
-        <View style={styles.header}>
+        <LinearGradient
+          colors={[theme.surface, theme.surface + 'DD']}
+          style={styles.header}
+        >
           <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
-            <Ionicons name="arrow-back" size={24} color="#333" />
+            <Ionicons name="arrow-back" size={24} color={theme.onSurface} />
           </TouchableOpacity>
           <View style={styles.headerContent}>
             <Text style={styles.symbol}>{stock.symbol}</Text>
             <Text style={styles.companyName}>{stockInfo?.company_name || 'Company Name'}</Text>
           </View>
-        </View>
+        </LinearGradient>
 
         {/* Price Info */}
-        <View style={styles.priceSection}>
+        <LinearGradient
+          colors={[theme.primary, theme.primaryVariant]}
+          style={styles.priceSection}
+        >
           <Text style={styles.price}>{formatCurrency(stock.price)}</Text>
-          <View style={[styles.changeContainer, { backgroundColor: changeColor + '20' }]}>
+          <View style={[styles.changeContainer, { backgroundColor: 'rgba(255,255,255,0.2)' }]}>
             <Ionicons
               name={isPositive ? 'trending-up' : 'trending-down'}
               size={20}
-              color={changeColor}
+              color={theme.onPrimary}
             />
-            <Text style={[styles.change, { color: changeColor }]}>
+            <Text style={[styles.change, { color: theme.onPrimary }]}>
               {formatPriceChange(stock.change, stock.changePercent)}
             </Text>
           </View>
-        </View>
+        </LinearGradient>
 
         {/* Chart Period Selector */}
         <View style={styles.periodSelector}>
@@ -270,22 +282,34 @@ export default function StockDetailScreen({ route, navigation }) {
                 width={screenWidth - 40}
                 height={220}
                 chartConfig={{
-                  backgroundColor: '#ffffff',
-                  backgroundGradientFrom: '#ffffff',
-                  backgroundGradientTo: '#ffffff',
+                  backgroundColor: theme.surface,
+                  backgroundGradientFrom: theme.surface,
+                  backgroundGradientTo: theme.surface + 'AA',
                   decimalPlaces: 2,
-                  color: (opacity = 1) => `rgba(102, 126, 234, ${opacity})`,
-                  labelColor: (opacity = 1) => `rgba(0, 0, 0, ${opacity})`,
+                  color: (opacity = 1) => theme.primary + Math.floor(opacity * 255).toString(16).padStart(2, '0'),
+                  labelColor: (opacity = 1) => theme.onSurface + Math.floor(opacity * 255).toString(16).padStart(2, '0'),
                   style: {
-                    borderRadius: 16,
+                    borderRadius: borderRadius.lg,
                   },
                   propsForDots: {
-                    r: '4',
-                    strokeWidth: '2',
-                    stroke: '#667eea',
+                    r: '6',
+                    strokeWidth: '3',
+                    stroke: theme.primary,
+                    fill: theme.primary,
                   },
+                  propsForBackgroundLines: {
+                    strokeDasharray: '',
+                    stroke: theme.onSurface + '20',
+                    strokeWidth: 1,
+                  },
+                  fillShadowGradient: theme.primary,
+                  fillShadowGradientOpacity: 0.3,
                 }}
                 bezier
+                withShadow={false}
+                withDots={true}
+                withInnerLines={true}
+                withOuterLines={false}
                 style={styles.chart}
               />
             )}
@@ -367,19 +391,19 @@ export default function StockDetailScreen({ route, navigation }) {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (theme) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f5f7fa',
+    backgroundColor: theme.background,
   },
   centered: {
     justifyContent: 'center',
     alignItems: 'center',
   },
   loadingText: {
-    marginTop: 16,
+    marginTop: spacing.lg,
     fontSize: 16,
-    color: '#666',
+    color: theme.onSurface,
   },
   scrollView: {
     flex: 1,
@@ -387,11 +411,15 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    padding: 20,
-    backgroundColor: '#fff',
+    padding: spacing.xl,
+    paddingTop: spacing.xxl * 2,
+    ...shadows.medium,
   },
   backButton: {
-    marginRight: 15,
+    marginRight: spacing.lg,
+    padding: spacing.sm,
+    backgroundColor: theme.onPrimary + '20',
+    borderRadius: borderRadius.md,
   },
   headerContent: {
     flex: 1,
@@ -399,82 +427,98 @@ const styles = StyleSheet.create({
   symbol: {
     fontSize: 24,
     fontWeight: 'bold',
-    color: '#333',
+    color: theme.onSurface,
   },
   companyName: {
     fontSize: 16,
-    color: '#666',
+    color: theme.onSurface,
+    opacity: 0.7,
     marginTop: 2,
   },
   priceSection: {
-    backgroundColor: '#fff',
-    padding: 20,
+    padding: spacing.xxl,
     alignItems: 'center',
+    ...shadows.medium,
   },
   price: {
-    fontSize: 36,
+    fontSize: 42,
     fontWeight: 'bold',
-    color: '#333',
-    marginBottom: 10,
+    color: theme.onPrimary,
+    marginBottom: spacing.lg,
+    textShadowColor: 'rgba(0, 0, 0, 0.3)',
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 2,
   },
   changeContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 12,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.md,
+    borderRadius: borderRadius.lg,
+    ...shadows.small,
   },
   change: {
     fontSize: 18,
     fontWeight: '600',
-    marginLeft: 5,
+    marginLeft: spacing.sm,
   },
   periodSelector: {
     flexDirection: 'row',
     justifyContent: 'center',
-    backgroundColor: '#fff',
-    paddingVertical: 15,
-    marginBottom: 10,
+    backgroundColor: theme.surface,
+    paddingVertical: spacing.lg,
+    marginBottom: spacing.md,
+    paddingHorizontal: spacing.xl,
+    ...shadows.small,
   },
   periodButton: {
-    paddingHorizontal: 20,
-    paddingVertical: 8,
-    marginHorizontal: 5,
-    borderRadius: 8,
-    backgroundColor: '#f0f0f0',
+    paddingHorizontal: spacing.xl,
+    paddingVertical: spacing.md,
+    marginHorizontal: spacing.sm,
+    borderRadius: borderRadius.lg,
+    backgroundColor: theme.background,
+    borderWidth: 1,
+    borderColor: theme.onSurface + '30',
+    ...shadows.small,
   },
   periodButtonActive: {
-    backgroundColor: '#667eea',
+    backgroundColor: theme.primary,
+    borderColor: theme.primary,
   },
   periodText: {
     fontSize: 14,
-    color: '#666',
+    color: theme.onSurface,
     fontWeight: '600',
   },
   periodTextActive: {
-    color: '#fff',
+    color: theme.onPrimary,
   },
   chartContainer: {
-    backgroundColor: '#fff',
-    margin: 10,
-    borderRadius: 16,
-    padding: 10,
+    backgroundColor: theme.surface,
+    margin: spacing.lg,
+    borderRadius: borderRadius.xl,
+    padding: spacing.lg,
     alignItems: 'center',
+    ...shadows.large,
   },
   chart: {
-    borderRadius: 16,
+    borderRadius: borderRadius.lg,
+    marginVertical: spacing.md,
   },
   holdingContainer: {
-    backgroundColor: '#fff',
-    margin: 10,
-    borderRadius: 16,
-    padding: 20,
+    backgroundColor: theme.surface,
+    margin: spacing.lg,
+    borderRadius: borderRadius.xl,
+    padding: spacing.xl,
+    borderWidth: 1,
+    borderColor: theme.primary + '30',
+    ...shadows.large,
   },
   sectionTitle: {
     fontSize: 18,
     fontWeight: 'bold',
-    color: '#333',
-    marginBottom: 15,
+    color: theme.onSurface,
+    marginBottom: spacing.lg,
   },
   holdingInfo: {
     flexDirection: 'row',
@@ -483,24 +527,30 @@ const styles = StyleSheet.create({
   },
   holdingItem: {
     width: '48%',
-    marginBottom: 15,
+    marginBottom: spacing.lg,
+    backgroundColor: theme.background,
+    padding: spacing.lg,
+    borderRadius: borderRadius.md,
+    ...shadows.small,
   },
   holdingLabel: {
     fontSize: 14,
-    color: '#666',
-    marginBottom: 5,
+    color: theme.onSurface,
+    opacity: 0.7,
+    marginBottom: spacing.sm,
   },
   holdingValue: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#333',
+    color: theme.onSurface,
   },
   infoContainer: {
-    backgroundColor: '#fff',
-    margin: 10,
-    borderRadius: 16,
-    padding: 20,
-    marginBottom: 100,
+    backgroundColor: theme.surface,
+    margin: spacing.lg,
+    borderRadius: borderRadius.xl,
+    padding: spacing.xl,
+    marginBottom: 120,
+    ...shadows.large,
   },
   infoGrid: {
     flexDirection: 'row',
@@ -509,17 +559,22 @@ const styles = StyleSheet.create({
   },
   infoItem: {
     width: '48%',
-    marginBottom: 15,
+    marginBottom: spacing.lg,
+    backgroundColor: theme.background,
+    padding: spacing.lg,
+    borderRadius: borderRadius.md,
+    ...shadows.small,
   },
   infoLabel: {
     fontSize: 14,
-    color: '#666',
-    marginBottom: 5,
+    color: theme.onSurface,
+    opacity: 0.7,
+    marginBottom: spacing.sm,
   },
   infoValue: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#333',
+    color: theme.onSurface,
   },
   tradeButtons: {
     position: 'absolute',
@@ -527,17 +582,19 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     flexDirection: 'row',
-    backgroundColor: '#fff',
-    padding: 20,
+    backgroundColor: theme.surface,
+    padding: spacing.xl,
     borderTopWidth: 1,
-    borderTopColor: '#e0e0e0',
+    borderTopColor: theme.onSurface + '20',
+    ...shadows.large,
   },
   tradeButton: {
     flex: 1,
-    paddingVertical: 15,
-    borderRadius: 12,
+    paddingVertical: spacing.lg,
+    borderRadius: borderRadius.lg,
     alignItems: 'center',
-    marginHorizontal: 5,
+    marginHorizontal: spacing.sm,
+    ...shadows.medium,
   },
   buyButton: {
     backgroundColor: '#4CAF50',
@@ -551,26 +608,30 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
   },
 
+  // Enhanced web chart styles
   webChart: {
-    backgroundColor: '#fff',
-    borderRadius: 16,
-    padding: 20,
+    backgroundColor: theme.surface,
+    borderRadius: borderRadius.xl,
+    padding: spacing.xl,
     height: 220,
     position: 'relative',
+    ...shadows.large,
   },
   webChartTitle: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#333',
+    color: theme.onSurface,
     textAlign: 'center',
-    marginBottom: 20,
+    marginBottom: spacing.xl,
   },
   webChartLine: {
     position: 'relative',
     height: 140,
-    backgroundColor: '#f8f9fa',
-    borderRadius: 8,
-    marginBottom: 10,
+    backgroundColor: theme.background,
+    borderRadius: borderRadius.md,
+    marginBottom: spacing.md,
+    borderWidth: 1,
+    borderColor: theme.onSurface + '20',
   },
   webChartPoint: {
     position: 'absolute',
@@ -579,20 +640,22 @@ const styles = StyleSheet.create({
   },
   webChartDot: {
     position: 'absolute',
-    width: 8,
-    height: 8,
-    backgroundColor: '#667eea',
-    borderRadius: 4,
-    transform: [{ translateX: -4 }, { translateY: 4 }],
+    width: 10,
+    height: 10,
+    backgroundColor: theme.primary,
+    borderRadius: 5,
+    transform: [{ translateX: -5 }, { translateY: 5 }],
+    ...shadows.small,
   },
   webChartLabels: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    paddingHorizontal: 10,
+    paddingHorizontal: spacing.md,
   },
   webChartLabel: {
     fontSize: 12,
-    color: '#666',
+    color: theme.onSurface,
+    opacity: 0.7,
     fontWeight: '500',
   },
 });

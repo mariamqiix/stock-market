@@ -6,11 +6,16 @@ import {
   StyleSheet,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useTheme } from '../context/ThemeContext';
 import { formatCurrency, formatPriceChange, getChangeColor } from '../utils/helpers';
+import { spacing, borderRadius, shadows } from '../theme/styles';
 
 export default function StockCard({ stock, onPress }) {
+  const { theme } = useTheme();
   const changeColor = getChangeColor(stock.change);
   const isPositive = stock.change >= 0;
+
+  const styles = createStyles(theme);
 
   return (
     <TouchableOpacity style={styles.card} onPress={onPress} activeOpacity={0.7}>
@@ -51,23 +56,19 @@ const formatVolume = (volume) => {
   return volume?.toString() || '0';
 };
 
-const styles = StyleSheet.create({
+const createStyles = (theme) => StyleSheet.create({
   card: {
-    backgroundColor: '#fff',
-    marginHorizontal: 20,
-    marginVertical: 6,
-    borderRadius: 12,
-    elevation: 2,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.1,
-    shadowRadius: 2,
+    backgroundColor: theme.elevation,
+    marginHorizontal: spacing.xl,
+    marginVertical: spacing.xs,
+    borderRadius: borderRadius.md,
+    ...shadows.medium,
   },
   cardContent: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    padding: 16,
+    padding: spacing.lg,
   },
   leftSection: {
     flex: 1,
@@ -78,23 +79,23 @@ const styles = StyleSheet.create({
   symbol: {
     fontSize: 18,
     fontWeight: 'bold',
-    color: '#333',
-    marginBottom: 4,
+    color: theme.onBackground,
+    marginBottom: spacing.xs,
   },
   price: {
     fontSize: 16,
-    color: '#666',
+    color: theme.onSurface,
   },
   changeContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 8,
-    marginBottom: 4,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xs,
+    borderRadius: borderRadius.sm,
+    marginBottom: spacing.xs,
   },
   trendIcon: {
-    marginRight: 4,
+    marginRight: spacing.xs,
   },
   change: {
     fontSize: 14,
@@ -102,6 +103,7 @@ const styles = StyleSheet.create({
   },
   volume: {
     fontSize: 12,
-    color: '#999',
+    color: theme.onSurface,
+    opacity: 0.8,
   },
 });

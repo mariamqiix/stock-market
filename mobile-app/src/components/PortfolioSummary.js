@@ -12,13 +12,18 @@ import { useNavigation } from '@react-navigation/native';
 import { apiService } from '../services/api';
 import { socketService } from '../services/socket';
 import { useStock } from '../context/StockContext';
+import { useTheme } from '../context/ThemeContext';
 import { formatCurrency, getChangeColor } from '../utils/helpers';
+import { spacing, borderRadius, shadows } from '../theme/styles';
 
 export default function PortfolioSummary({ refreshKey = 0 }) {
   const [portfolioData, setPortfolioData] = useState(null);
   const [loading, setLoading] = useState(true);
   const { stocks } = useStock();
+  const { theme } = useTheme();
   const navigation = useNavigation();
+
+  const styles = createStyles(theme);
 
   useEffect(() => {
     fetchPortfolioSummary();
@@ -131,7 +136,7 @@ export default function PortfolioSummary({ refreshKey = 0 }) {
   if (loading) {
     return (
       <View style={styles.loadingContainer}>
-        <ActivityIndicator size="small" color="#667eea" />
+        <ActivityIndicator size="small" color={theme.primary} />
       </View>
     );
   }
@@ -140,16 +145,11 @@ export default function PortfolioSummary({ refreshKey = 0 }) {
     return (
       <TouchableOpacity onPress={handlePortfolioPress} activeOpacity={0.8}>
         <LinearGradient
-          colors={['#667eea', '#764ba2']}
+          colors={[theme.primary, theme.primaryVariant]}
           style={styles.container}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
         >
-          <View style={styles.header}>
-            <Text style={styles.title}>Portfolio Value</Text>
-            <Ionicons name="chevron-forward" size={20} color="#fff" />
-          </View>
-
           <Text style={styles.totalValue}>
             {formatCurrency(0)}
           </Text>
@@ -162,7 +162,7 @@ export default function PortfolioSummary({ refreshKey = 0 }) {
 
             <View style={styles.statItem}>
               <Text style={styles.statLabel}>Today's Change</Text>
-              <Text style={[styles.statValue, { color: '#fff' }]}>--</Text>
+              <Text style={[styles.statValue, { color: theme.onPrimary }]}>--</Text>
             </View>
           </View>
         </LinearGradient>
@@ -176,16 +176,11 @@ export default function PortfolioSummary({ refreshKey = 0 }) {
   return (
     <TouchableOpacity onPress={handlePortfolioPress} activeOpacity={0.8}>
       <LinearGradient
-        colors={['#667eea', '#764ba2']}
+        colors={[theme.primary, theme.primaryVariant]}
         style={styles.container}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
       >
-        <View style={styles.header}>
-          <Text style={styles.title}>Portfolio Value</Text>
-          <Ionicons name="chevron-forward" size={20} color="#fff" />
-        </View>
-
         <Text style={styles.totalValue}>
           {formatCurrency(portfolioData.total_portfolio_value)}
         </Text>
@@ -211,7 +206,7 @@ export default function PortfolioSummary({ refreshKey = 0 }) {
               <Ionicons
                 name={isPositive ? 'trending-up' : 'trending-down'}
                 size={14}
-                color="#fff"
+                color={theme.onPrimary}
                 style={styles.trendIcon}
               />
               <Text style={styles.statValue}>
@@ -236,39 +231,37 @@ export default function PortfolioSummary({ refreshKey = 0 }) {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (theme) => StyleSheet.create({
   loadingContainer: {
     height: 150,
     justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: 20,
+    marginBottom: spacing.xl,
+    marginHorizontal: spacing.xl,
+    backgroundColor: theme.surface,
+    borderRadius: borderRadius.lg,
+    ...shadows.medium,
   },
   container: {
-    borderRadius: 16,
-    padding: 20,
-    marginBottom: 20,
-  },
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 10,
-  },
-  title: {
-    fontSize: 16,
-    color: '#fff',
-    opacity: 0.9,
+    borderRadius: borderRadius.lg,
+    padding: spacing.xl,
+    marginBottom: spacing.xl,
+    marginHorizontal: spacing.xl,
+    ...shadows.medium,
   },
   totalValue: {
     fontSize: 32,
     fontWeight: 'bold',
-    color: '#fff',
-    marginBottom: 20,
+    color: theme.onPrimary,
+    marginBottom: spacing.xl,
   },
   statsContainer: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    marginBottom: 15,
+    marginBottom: spacing.lg,
+    width: '95%',
+    alignSelf: 'center',
+    
   },
   statItem: {
     flex: 1,
@@ -276,14 +269,14 @@ const styles = StyleSheet.create({
   },
   statLabel: {
     fontSize: 12,
-    color: '#fff',
+    color: theme.onPrimary,
     opacity: 0.7,
-    marginBottom: 4,
+    marginBottom: spacing.xs,
   },
   statValue: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#fff',
+    color: theme.onPrimary,
   },
   profitLossContainer: {
     flexDirection: 'row',
@@ -299,12 +292,12 @@ const styles = StyleSheet.create({
   },
   holdingsText: {
     fontSize: 14,
-    color: '#fff',
+    color: theme.onPrimary,
     opacity: 0.8,
   },
   percentageText: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#fff',
+    color: theme.onPrimary,
   },
 });

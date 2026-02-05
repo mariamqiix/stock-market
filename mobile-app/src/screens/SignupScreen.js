@@ -13,7 +13,9 @@ import {
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../context/AuthContext';
+import { useTheme } from '../context/ThemeContext';
 import { validateEmail, validatePassword } from '../utils/helpers';
+import { spacing, borderRadius, shadows } from '../theme/styles';
 
 export default function SignupScreen({ navigation }) {
   const [username, setUsername] = useState('');
@@ -24,9 +26,12 @@ export default function SignupScreen({ navigation }) {
   const [showPassword, setShowPassword] = useState(false);
 
   const { register } = useAuth();
+  const { theme } = useTheme();
+
+  const styles = createStyles(theme);
 
   const handleSignup = async () => {
-    
+
     if (!username.trim()) {
       Alert.alert('Error', 'Please enter a username');
       return;
@@ -51,10 +56,10 @@ export default function SignupScreen({ navigation }) {
 
     try {
       const result = await register(username.trim(), email, password);
-      
+
       if (result.success) {
         Alert.alert('Success', 'Account created successfully!');
-        
+
       } else {
         Alert.alert('Registration Failed', result.message || 'Please try again');
       }
@@ -67,7 +72,7 @@ export default function SignupScreen({ navigation }) {
 
   return (
     <LinearGradient
-      colors={['#667eea', '#764ba2']}
+      colors={[theme.primary, theme.primaryVariant]}
       style={styles.container}
     >
       <KeyboardAvoidingView
@@ -76,17 +81,18 @@ export default function SignupScreen({ navigation }) {
       >
         <ScrollView contentContainerStyle={styles.scrollView}>
           <View style={styles.header}>
-            <Ionicons name="trending-up" size={80} color="#fff" />
+            <Ionicons name="trending-up" size={80} color={theme.onPrimary} />
             <Text style={styles.title}>Join Stock Market</Text>
             <Text style={styles.subtitle}>Start with $1,000,000 virtual money</Text>
           </View>
 
           <View style={styles.form}>
             <View style={styles.inputContainer}>
-              <Ionicons name="person-outline" size={20} color="#666" style={styles.inputIcon} />
+              <Ionicons name="person-outline" size={20} color={theme.placeholder} style={styles.inputIcon} />
               <TextInput
                 style={styles.input}
                 placeholder="Username"
+                placeholderTextColor={theme.placeholder}
                 value={username}
                 onChangeText={setUsername}
                 autoCapitalize="none"
@@ -95,10 +101,11 @@ export default function SignupScreen({ navigation }) {
             </View>
 
             <View style={styles.inputContainer}>
-              <Ionicons name="mail-outline" size={20} color="#666" style={styles.inputIcon} />
+              <Ionicons name="mail-outline" size={20} color={theme.placeholder} style={styles.inputIcon} />
               <TextInput
                 style={styles.input}
                 placeholder="Email"
+                placeholderTextColor={theme.placeholder}
                 value={email}
                 onChangeText={setEmail}
                 keyboardType="email-address"
@@ -108,10 +115,11 @@ export default function SignupScreen({ navigation }) {
             </View>
 
             <View style={styles.inputContainer}>
-              <Ionicons name="lock-closed-outline" size={20} color="#666" style={styles.inputIcon} />
+              <Ionicons name="lock-closed-outline" size={20} color={theme.placeholder} style={styles.inputIcon} />
               <TextInput
                 style={styles.input}
                 placeholder="Password"
+                placeholderTextColor={theme.placeholder}
                 value={password}
                 onChangeText={setPassword}
                 secureTextEntry={!showPassword}
@@ -123,16 +131,17 @@ export default function SignupScreen({ navigation }) {
                 <Ionicons
                   name={showPassword ? 'eye-off-outline' : 'eye-outline'}
                   size={20}
-                  color="#666"
+                  color={theme.placeholder}
                 />
               </TouchableOpacity>
             </View>
 
             <View style={styles.inputContainer}>
-              <Ionicons name="lock-closed-outline" size={20} color="#666" style={styles.inputIcon} />
+              <Ionicons name="lock-closed-outline" size={20} color={theme.placeholder} style={styles.inputIcon} />
               <TextInput
                 style={styles.input}
                 placeholder="Confirm Password"
+                placeholderTextColor={theme.placeholder}
                 value={confirmPassword}
                 onChangeText={setConfirmPassword}
                 secureTextEntry={!showPassword}
@@ -162,7 +171,7 @@ export default function SignupScreen({ navigation }) {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (theme) => StyleSheet.create({
   container: {
     flex: 1,
   },
@@ -172,80 +181,82 @@ const styles = StyleSheet.create({
   scrollView: {
     flexGrow: 1,
     justifyContent: 'center',
-    padding: 20,
+    padding: spacing.xl,
   },
   header: {
     alignItems: 'center',
-    marginBottom: 40,
+    marginBottom: spacing.huge,
   },
   title: {
     fontSize: 32,
     fontWeight: 'bold',
-    color: '#fff',
-    marginTop: 20,
+    color: theme.onPrimary,
+    marginTop: spacing.xl,
   },
   subtitle: {
     fontSize: 16,
-    color: '#e8e8e8',
-    marginTop: 5,
+    color: theme.onPrimary,
+    marginTop: spacing.xs,
     textAlign: 'center',
+    opacity: 0.9,
   },
   form: {
-    backgroundColor: '#fff',
-    borderRadius: 20,
-    padding: 30,
-    elevation: 5,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.25,
-    shadowRadius: 3.84,
+    backgroundColor: theme.surface,
+    borderRadius: borderRadius.xl,
+    padding: spacing.xxxl,
+    ...shadows.large,
+
   },
   inputContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderBottomWidth: 1,
-    borderBottomColor: '#e0e0e0',
-    marginBottom: 20,
-    paddingBottom: 10,
+    backgroundColor: theme.inputBackground,
+    borderRadius: borderRadius.md,
+    marginBottom: spacing.xl,
+    paddingHorizontal: spacing.lg,
+    borderWidth: 1,
+    borderColor: theme.inputBorder,
   },
   inputIcon: {
-    marginRight: 10,
+    marginRight: spacing.md,
   },
   input: {
     flex: 1,
     fontSize: 16,
-    color: '#333',
-    paddingVertical: 5,
+    color: theme.onBackground,
+    paddingVertical: spacing.lg,
   },
   eyeIcon: {
-    padding: 5,
+    padding: spacing.xs,
   },
   button: {
-    backgroundColor: '#667eea',
-    borderRadius: 25,
-    paddingVertical: 15,
+    backgroundColor: theme.primary,
+    borderRadius: borderRadius.lg,
+    paddingVertical: spacing.lg,
     alignItems: 'center',
-    marginTop: 10,
+    marginTop: spacing.md,
+    ...shadows.medium,
   },
   buttonDisabled: {
-    backgroundColor: '#ccc',
+    backgroundColor: theme.muted,
+    opacity: 0.6,
   },
   buttonText: {
-    color: '#fff',
+    color: theme.onPrimary,
     fontSize: 18,
     fontWeight: 'bold',
   },
   footer: {
     flexDirection: 'row',
     justifyContent: 'center',
-    marginTop: 20,
+    marginTop: spacing.xl,
   },
   footerText: {
-    color: '#666',
+    color: theme.onSurface,
     fontSize: 14,
   },
   linkText: {
-    color: '#667eea',
+    color: theme.primary,
     fontSize: 14,
     fontWeight: 'bold',
   },

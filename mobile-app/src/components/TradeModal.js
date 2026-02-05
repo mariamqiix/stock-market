@@ -10,8 +10,158 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useTheme } from '../context/ThemeContext';
 import { apiService } from '../services/api';
 import { formatCurrency } from '../utils/helpers';
+import { spacing, borderRadius, shadows } from '../theme/styles';
+
+const createStyles = (theme) => StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: theme.background,
+  },
+  header: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    padding: spacing.xl,
+    borderBottomWidth: 1,
+    borderBottomColor: theme.onSurface + '20',
+    backgroundColor: theme.surface,
+    ...shadows.small,
+  },
+  closeButton: {
+    padding: spacing.sm,
+  },
+  title: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: theme.onSurface,
+  },
+  placeholder: {
+    width: 34,
+  },
+  content: {
+    flex: 1,
+    padding: spacing.xl,
+  },
+  stockInfo: {
+    alignItems: 'center',
+    marginBottom: spacing.xxl,
+    backgroundColor: theme.surface,
+    padding: spacing.xl,
+    borderRadius: borderRadius.lg,
+    ...shadows.medium,
+  },
+  stockSymbol: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    color: theme.onSurface,
+  },
+  stockPrice: {
+    fontSize: 20,
+    color: theme.primary,
+    marginTop: spacing.sm,
+    fontWeight: '600',
+  },
+  holdingInfo: {
+    backgroundColor: theme.surface,
+    padding: spacing.lg,
+    borderRadius: borderRadius.lg,
+    marginBottom: spacing.xl,
+    borderWidth: 1,
+    borderColor: theme.primary + '30',
+    ...shadows.small,
+  },
+  holdingText: {
+    fontSize: 14,
+    color: theme.onSurface,
+    opacity: 0.8,
+    marginBottom: spacing.sm,
+  },
+  inputSection: {
+    marginBottom: spacing.xxl,
+  },
+  inputLabel: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: theme.onSurface,
+    marginBottom: spacing.md,
+  },
+  input: {
+    borderWidth: 1,
+    borderColor: theme.onSurface + '30',
+    backgroundColor: theme.surface,
+    borderRadius: borderRadius.lg,
+    padding: spacing.lg,
+    fontSize: 16,
+    color: theme.onSurface,
+    ...shadows.small,
+  },
+  maxButton: {
+    marginTop: spacing.md,
+    alignSelf: 'flex-end',
+    backgroundColor: theme.primary + '20',
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.sm,
+    borderRadius: borderRadius.md,
+  },
+  maxButtonText: {
+    fontSize: 14,
+    color: theme.primary,
+    fontWeight: '600',
+  },
+  summary: {
+    backgroundColor: theme.surface,
+    padding: spacing.xl,
+    borderRadius: borderRadius.lg,
+    marginBottom: spacing.xxl,
+    borderWidth: 1,
+    borderColor: theme.primary + '30',
+    ...shadows.medium,
+  },
+  summaryRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  summaryLabel: {
+    fontSize: 16,
+    color: theme.onSurface,
+  },
+  summaryValue: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: theme.primary,
+  },
+  tradeButton: {
+    paddingVertical: spacing.lg,
+    borderRadius: borderRadius.lg,
+    alignItems: 'center',
+    ...shadows.medium,
+  },
+  buyButton: {
+    backgroundColor: '#4CAF50',
+  },
+  sellButton: {
+    backgroundColor: '#F44336',
+  },
+  disabledButton: {
+    backgroundColor: theme.onSurface + '40',
+  },
+  tradeButtonText: {
+    color: '#fff',
+    fontSize: 18,
+    fontWeight: 'bold',
+  },
+  warningText: {
+    textAlign: 'center',
+    color: '#F44336',
+    fontSize: 14,
+    marginTop: spacing.md,
+    fontStyle: 'italic',
+  },
+});
 
 export default function TradeModal({
   visible,
@@ -23,6 +173,9 @@ export default function TradeModal({
 }) {
   const [quantity, setQuantity] = useState('');
   const [loading, setLoading] = useState(false);
+  const { theme } = useTheme();
+
+  const styles = createStyles(theme);
 
   // Early return if stock data is not available
   if (!stock || !stock.symbol || !stock.price) {
@@ -106,7 +259,7 @@ export default function TradeModal({
       <View style={styles.container}>
         <View style={styles.header}>
           <TouchableOpacity onPress={onClose} style={styles.closeButton}>
-            <Ionicons name="close" size={24} color="#333" />
+            <Ionicons name="close" size={24} color={theme.onSurface} />
           </TouchableOpacity>
           <Text style={styles.title}>
             {tradeType === 'buy' ? 'Buy' : 'Sell'} {stock?.symbol || 'Stock'}
@@ -190,129 +343,3 @@ export default function TradeModal({
     </Modal>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
-  },
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    padding: 20,
-    borderBottomWidth: 1,
-    borderBottomColor: '#e0e0e0',
-  },
-  closeButton: {
-    padding: 5,
-  },
-  title: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#333',
-  },
-  placeholder: {
-    width: 34, 
-  },
-  content: {
-    flex: 1,
-    padding: 20,
-  },
-  stockInfo: {
-    alignItems: 'center',
-    marginBottom: 30,
-  },
-  stockSymbol: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: '#333',
-  },
-  stockPrice: {
-    fontSize: 20,
-    color: '#666',
-    marginTop: 5,
-  },
-  holdingInfo: {
-    backgroundColor: '#f8f9fa',
-    padding: 15,
-    borderRadius: 12,
-    marginBottom: 20,
-  },
-  holdingText: {
-    fontSize: 14,
-    color: '#666',
-    marginBottom: 5,
-  },
-  inputSection: {
-    marginBottom: 30,
-  },
-  inputLabel: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#333',
-    marginBottom: 10,
-  },
-  input: {
-    borderWidth: 1,
-    borderColor: '#e0e0e0',
-    borderRadius: 12,
-    padding: 15,
-    fontSize: 16,
-    color: '#333',
-  },
-  maxButton: {
-    marginTop: 10,
-    alignSelf: 'flex-end',
-  },
-  maxButtonText: {
-    fontSize: 14,
-    color: '#667eea',
-    fontWeight: '600',
-  },
-  summary: {
-    backgroundColor: '#f8f9fa',
-    padding: 20,
-    borderRadius: 12,
-    marginBottom: 30,
-  },
-  summaryRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  summaryLabel: {
-    fontSize: 16,
-    color: '#333',
-  },
-  summaryValue: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#333',
-  },
-  tradeButton: {
-    paddingVertical: 15,
-    borderRadius: 12,
-    alignItems: 'center',
-  },
-  buyButton: {
-    backgroundColor: '#4CAF50',
-  },
-  sellButton: {
-    backgroundColor: '#F44336',
-  },
-  disabledButton: {
-    backgroundColor: '#ccc',
-  },
-  tradeButtonText: {
-    color: '#fff',
-    fontSize: 18,
-    fontWeight: 'bold',
-  },
-  warningText: {
-    textAlign: 'center',
-    color: '#F44336',
-    fontSize: 14,
-    marginTop: 10,
-  },
-});
